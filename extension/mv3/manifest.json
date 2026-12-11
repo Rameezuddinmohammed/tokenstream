@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "TokenStream — Live AI Token Capture",
+  "version": "1.1.0",
+  "description": "Privacy-first local token estimator for Claude, Gemini, and ChatGPT. Streams only numeric token deltas to your TokenStream Studio.",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://claude.ai/*",
+    "https://gemini.google.com/*",
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://*.workers.dev/*",
+    "https://*.pages.dev/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "TokenStream Capture"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "tokenstream@tokenstream.app",
+      "strict_min_version": "109.0"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tokenstream-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-08",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tokenstream-db",
+      "database_id": "340def48-3a31-41b4-ad10-2f3c68d6a28f"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "REALTIME_HUB",
+        "class_name": "RealtimeHub"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["RealtimeHub"]
+    }
+  ]
+}

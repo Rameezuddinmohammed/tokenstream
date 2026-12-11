@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TokenStream Studio v3</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Curated Google Fonts: Instrument Serif, Space Grotesk, IBM Plex Mono, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-chrome: #0A0A0C;
+      --bg-panel: #0E0E11;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #F4F3EF;
+      --text-muted: #8A8A92;
+      --active-display-font: 'Instrument Serif', serif;
+      --active-body-font: 'Inter', sans-serif;
+      --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-chrome);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .font-display {
+      font-family: var(--active-display-font);
+    }
+
+    .font-body-custom {
+      font-family: var(--active-body-font);
+    }
+
+    .font-mono-ibm {
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .font-grotesk {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Whisper-quiet scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+    }
+
+    /* Architectural stage dot grid */
+    .stage-grid {
+      background-color: #070709;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Transparent OBS checkerboard */
+    .checkerboard {
+      background-color: #141417;
+      background-image:
+        linear-gradient(45deg, #1E1E22 25%, transparent 25%),
+        linear-gradient(-45deg, #1E1E22 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1E1E22 75%),
+        linear-gradient(-45deg, transparent 75%, #1E1E22 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+
+    /* Subtle film grain SVG overlay */
+    .film-grain {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+      pointer-events: none;
+    }
+
+    /* Minimalist range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #F4F3EF;
+      cursor: pointer;
+      border: 2px solid #0A0A0C;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+      transition: transform 0.15s var(--ease-swiss);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* Quiet breathing live indicator */
+    @keyframes quietBreath {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.84); }
+    }
+    .breath-dot {
+      animation: quietBreath 2.4s ease-in-out infinite;
+    }
+
+    /* Equalizer bars for Now Playing pill */
+    @keyframes eqPulse1 {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+    @keyframes eqPulse2 {
+      0%, 100% { height: 11px; }
+      50% { height: 4px; }
+    }
+    @keyframes eqPulse3 {
+      0%, 100% { height: 6px; }
+      50% { height: 13px; }
+    }
+    .eq-bar-1 { animation: eqPulse1 0.85s ease-in-out infinite; }
+    .eq-bar-2 { animation: eqPulse2 0.72s ease-in-out infinite; }
+    .eq-bar-3 { animation: eqPulse3 0.96s ease-in-out infinite; }
+    .eq-paused .eq-bar-1,
+    .eq-paused .eq-bar-2,
+    .eq-paused .eq-bar-3 {
+      animation: none;
+      height: 4px !important;
+    }
+
+    /* Ink Theme Variables applied to the live canvas */
+    .ink-light {
+      --c-ink: #F4F3EF;
+      --c-ink-muted: rgba(244, 243, 239, 0.64);
+      --c-ink-faint: rgba(244, 243, 239, 0.38);
+      --c-rule: rgba(244, 243, 239, 0.16);
+      --c-glass: rgba(10, 10, 12, 0.58);
+      --c-glass-border: rgba(244, 243, 239, 0.15);
+    }
+    .ink-dark {
+      --c-ink: #141413;
+      --c-ink-muted: rgba(20, 20, 19, 0.64);
+      --c-ink-faint: rgba(20, 20, 19, 0.40);
+      --c-rule: rgba(20, 20, 19, 0.16);
+      --c-glass: rgba(244, 241, 234, 0.76);
+      --c-glass-border: rgba(20, 20, 19, 0.14);
+    }
+
+    /* Milestone pop-up transition */
+    #milestoneBanner {
+      transition: opacity 0.35s var(--ease-swiss), transform 0.35s var(--ease-swiss);
+    }
+    #milestoneBanner.milestone-hidden {
+      opacity: 0;
+      transform: translate(-50%, -10px);
+      pointer-events: none;
+    }
+    #milestoneBanner.milestone-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* OBS Fullscreen Mode */
+    body.view-obs header,
+    body.view-obs #inspectorPanel,
+    body.view-obs #stageMetaBar,
+    body.view-obs #xSafeZone {
+      display: none !important;
+    }
+    body.view-obs #studioView {
+      height: 100vh;
+    }
+    body.view-obs #stageContainer {
+      padding: 0 !important;
+      height: 100vh;
+      background: #000 !important;
+      background-image: none !important;
+    }
+    body.view-obs.obs-checker #stageContainer {
+      background-color: #141417 !important;
+      background-image:
+        linear-gradient(45deg, #1E1E22 25%, transparent 25%),
+        linear-gradient(-45deg, #1E1E22 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1E1E22 75%),
+        linear-gradient(-45deg, transparent 75%, #1E1E22 75%) !important;
+      background-size: 24px 24px !important;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0 !important;
+    }
+    body.view-obs #liveFrame {
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      aspect-ratio: auto !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    body.view-obs #obsFloatingControls {
+      display: flex !important;
+    }
+    #obsFloatingControls {
+      opacity: 0.15;
+      transition: opacity 0.25s ease;
+    }
+    #obsFloatingControls:hover,
+    body.view-obs:hover #obsFloatingControls {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ================= TOP STUDIO CHROME ================= -->
+  <header class="sticky top-0 z-30 h-14 border-b border-[rgba(255,255,255,0.08)] bg-[#0A0A0C]/95 backdrop-blur-md">
+    <div class="h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+
+      <!-- Left: Brand Wordmark -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-6 h-6 rounded-md border border-white/20 flex items-center justify-center text-[10px] font-mono-ibm tracking-tighter text-[#F4F3EF]">
+          TS
+        </div>
+        <div class="flex items-baseline gap-2 truncate">
+          <span class="text-xl tracking-tight text-[#F4F3EF]" style="font-family: 'Instrument Serif', serif;">TokenStream</span>
+          <span class="hidden sm:inline text-[10px] font-mono-ibm uppercase tracking-[0.2em] text-[#8A8A92]">v3</span>
+        </div>
+      </div>
+
+      <!-- Center: 3-View Top Mode Switcher -->
+      <nav class="flex items-center p-0.5 rounded-lg bg-[#121215] border border-[rgba(255,255,255,0.08)]">
+        <button data-view="studio" class="view-tab px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer bg-[#F4F3EF] text-[#0A0A0C]">
+          Studio
+        </button>
+        <button data-view="leaderboard" class="view-tab px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer text-[#8A8A92] hover:text-[#F4F3EF] flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 breath-dot"></span>
+          <span>Global Leaderboard</span>
+        </button>
+        <button data-view="obs" class="view-tab px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer text-[#8A8A92] hover:text-[#F4F3EF]">
+          OBS Broadcast
+        </button>
+      </nav>
+
+      <!-- Right: Primary Actions -->
+      <div class="flex items-center gap-2">
+        <button id="copyObsUrlBtn" title="Copy OBS Browser Source URL"
+          class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[rgba(255,255,255,0.08)] hover:border-[rgba(255,255,255,0.22)] bg-[#111114] text-[11px] font-mono-ibm text-[#B8B8C0] hover:text-[#F4F3EF] transition cursor-pointer">
+          <span>Copy OBS URL</span>
+        </button>
+
+        <button id="exportPngBtn"
+          class="px-3.5 py-1.5 rounded-lg bg-[#F4F3EF] hover:bg-white text-[#0A0A0C] text-xs font-medium transition cursor-pointer">
+          Export PNG
+        </button>
+
+        <button id="toggleInspectorBtn" title="Toggle Inspector"
+          class="p-1.5 rounded-lg border border-[rgba(255,255,255,0.08)] hover:border-[rgba(255,255,255,0.22)] text-[#8A8A92] hover:text-[#F4F3EF] transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M12 18h8"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= OBS FLOATING HOVER CONTROLS ================= -->
+  <div id="obsFloatingControls" class="fixed top-5 right-5 z-50 hidden items-center gap-2 px-3.5 py-2 rounded-full bg-[#0A0A0C]/90 backdrop-blur-md border border-white/15 text-xs text-[#F4F3EF] shadow-2xl">
+    <button id="obsToggleCheckerBtn" class="hover:text-white text-[#A0A0A8] font-mono-ibm text-[11px] pr-2.5 border-r border-white/15 cursor-pointer">
+      ?overlay=1 Checker: OFF
+    </button>
+    <button id="obsCopyInlineBtn" class="hover:text-white text-[#A0A0A8] font-mono-ibm text-[11px] pr-2.5 border-r border-white/15 cursor-pointer">
+      Copy OBS URL
+    </button>
+    <button id="exitObsBtn" class="font-medium hover:text-white cursor-pointer">
+      Exit (Esc)
+    </button>
+  </div>
+
+  <!-- ================= VIEW 1 & 3: STUDIO + OBS STAGE ================= -->
+  <div id="studioView" class="flex-1 flex flex-col lg:flex-row w-full overflow-hidden">
+
+    <!-- CENTERED CANVAS STAGE -->
+    <main id="stageContainer" class="flex-1 stage-grid relative flex flex-col items-center justify-center p-4 sm:p-8 lg:p-10 min-h-[460px] lg:min-h-[calc(100vh-3.5rem)] overflow-hidden">
+
+      <!-- Stage Metadata & Quick Framing Bar -->
+      <div id="stageMetaBar" class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+        <div class="flex items-center gap-2.5 text-[11px] font-mono-ibm text-[#8A8A92]">
+          <span id="stageDimensions">1920 × 1080 · 16:9</span>
+          <span class="opacity-30">/</span>
+          <span id="stageLayoutLabel" class="text-[#D4D3CE]">Monolith Editorial</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Framing Switcher -->
+          <div class="flex items-center p-0.5 rounded-lg bg-[#111114] border border-[rgba(255,255,255,0.08)] text-[11px]">
+            <button data-frame="stream" class="frame-btn px-2.5 py-1 rounded-md transition cursor-pointer bg-[#232329] text-[#F4F3EF]">16:9</button>
+            <button data-frame="banner" class="frame-btn px-2.5 py-1 rounded-md transition cursor-pointer text-[#8A8A92] hover:text-[#F4F3EF]">X Banner</button>
+            <button data-frame="transparent" class="frame-btn px-2.5 py-1 rounded-md transition cursor-pointer text-[#8A8A92] hover:text-[#F4F3EF]">OBS Alpha</button>
+          </div>
+
+          <button id="stageBurstBtn" class="px-2.5 py-1 rounded-lg border border-[rgba(255,255,255,0.1)] hover:border-[rgba(255,255,255,0.24)] bg-[#121215] text-[11px] font-mono-ibm text-[#E4E3DF] transition cursor-pointer">
+            + Prompt Burst
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= THE LIVE ARTISTIC CANVAS ================= -->
+      <div id="liveFrame"
+        class="ink-light relative w-full max-w-5xl aspect-[16/9] rounded-xl overflow-hidden border border-[rgba(255,255,255,0.1)] shadow-[0_32px_90px_rgba(0,0,0,0.75)] transition-all duration-500">
+
+        <!-- Layer 1: Backdrop Preset or Uploaded Image -->
+        <div id="backdropLayer" class="absolute inset-0 bg-cover bg-center transition-all duration-300"></div>
+
+        <!-- Layer 2: Scrim / Dim Overlay -->
+        <div id="scrimLayer" class="absolute inset-0 pointer-events-none transition-opacity duration-200" style="background: #000000; opacity: 0.24;"></div>
+
+        <!-- Layer 3: Film Grain -->
+        <div id="grainLayer" class="absolute inset-0 film-grain" style="opacity: 0.06;"></div>
+
+        <!-- Layer 4: X Profile Avatar Safe-Zone Overlay (X Banner Mode Only) -->
+        <div id="xSafeZone" class="hidden absolute inset-0 pointer-events-none z-30">
+          <div class="absolute bottom-0 left-[3.5%] translate-y-[28%] w-[14%] aspect-square rounded-full border border-dashed border-white/55 bg-black/40 backdrop-blur-[2px] flex items-center justify-center">
+            <span class="text-[9px] font-mono-ibm uppercase tracking-widest text-white/80 -translate-y-3">Avatar</span>
+          </div>
+        </div>
+
+        <!-- Layer 5: Live Milestone Pop-Up Alert -->
+        <div id="milestoneBanner"
+          class="milestone-hidden absolute top-5 left-1/2 z-40 px-4 py-1.5 rounded-full backdrop-blur-xl border flex items-center gap-2 text-[11px] font-mono-ibm tracking-wide shadow-xl"
+          style="background: var(--c-glass); border-color: var(--c-glass-border); color: var(--c-ink);">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          <span id="milestoneText">+10K Session Milestone</span>
+        </div>
+
+        <!-- Layer 6: TICKER LAYOUTS -->
+        <div id="layoutRoot" class="relative z-20 w-full h-full flex flex-col justify-between p-6 sm:p-10 md:p-12 select-none font-body-custom" style="color: var(--c-ink);">
+
+          <!-- LAYOUT 1: MONOLITH EDITORIAL -->
+          <div id="layout-monolith" class="layout-view w-full h-full flex flex-col justify-between">
+            <!-- Top Architectural Header -->
+            <div class="flex items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--c-rule);">
+              <div class="flex items-center gap-2.5 text-[11px] font-mono-ibm uppercase tracking-[0.18em]" style="color: var(--c-ink-muted);">
+                <span class="live-dot w-1.5 h-1.5 rounded-full bg-emerald-400 breath-dot"></span>
+                <span class="live-label">LIVE</span>
+                <span style="color: var(--c-ink-faint);">·</span>
+                <span class="bind-handle">@studio</span>
+                <span class="bind-rank-pill hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] tracking-[0.12em]"
+                  style="border-color: var(--c-rule); color: var(--c-ink);">
+                  #14 GLOBAL · TOP 0.4%
+                </span>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-mono-ibm uppercase tracking-[0.16em] tabular" style="color: var(--c-ink-muted);">
+                <span><span class="bind-rate">42</span> TOK/S</span>
+              </div>
+            </div>
+
+            <!-- Monumental Centerpiece -->
+            <div class="my-auto py-2 flex flex-col items-start">
+              <div class="bind-title text-lg sm:text-2xl md:text-3xl font-display tracking-tight mb-1" style="color: var(--c-ink-muted);">
+                Shipping TokenStream v3
+              </div>
+              <div class="bind-total text-6xl sm:text-8xl md:text-[7.25rem] leading-[0.92] tracking-[-0.03em] font-display tabular">
+                64,820
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3">
+                <span class="bind-note text-xs sm:text-sm md:text-base max-w-xl leading-relaxed" style="color: var(--c-ink-muted);">
+                  Building the live leaderboard & ambient soundscapes
+                </span>
+                <span class="bind-equiv text-[11px] font-mono-ibm px-2 py-0.5 rounded-md border" style="border-color: var(--c-rule); color: var(--c-ink-faint);">
+                  ≈ 1.1 novels
+                </span>
+              </div>
+            </div>
+
+            <!-- Bottom Hairline Model Split + Now Playing + Watermark -->
+            <div class="pt-3 border-t" style="border-color: var(--c-rule);">
+              <div class="bind-prop-bar w-full h-[2px] flex overflow-hidden mb-2.5" style="background: var(--c-rule);"></div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="bind-tools-inline flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] font-mono-ibm tabular" style="color: var(--c-ink-muted);"></div>
+                <div class="flex items-center gap-3">
+                  <!-- Now Playing Pill -->
+                  <div class="bind-now-playing hidden sm:inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[10px] font-mono-ibm"
+                    style="background: var(--c-glass); border-color: var(--c-glass-border); color: var(--c-ink-muted);">
+                    <span class="eq-bars flex items-end gap-[2px] h-3">
+                      <span class="eq-bar-1 w-[2px] rounded-full" style="background: var(--c-ink);"></span>
+                      <span class="eq-bar-2 w-[2px] rounded-full" style="background: var(--c-ink);"></span>
+                      <span class="eq-bar-3 w-[2px] rounded-full" style="background: var(--c-ink);"></span>
+                    </span>
+                    <span class="bind-track-name truncate max-w-[150px]">Midnight Coding Lo-Fi</span>
+                  </div>
+                  <!-- Watermark -->
+                  <div class="bind-watermark text-[10px] font-mono-ibm tracking-[0.06em]" style="color: var(--c-ink-faint);">
+                    ☕ tokenstream.app · Buy me a coffee
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LAYOUT 2: BROADCAST LOWER-THIRD -->
+          <div id="layout-lowerthird" class="layout-view hidden w-full h-full flex flex-col justify-end">
+            <div class="w-full rounded-xl px-5 py-4 sm:px-7 sm:py-5 backdrop-blur-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              style="background: var(--c-glass); border-color: var(--c-glass-border);">
+
+              <!-- Left: Live + Rank + Title + Note -->
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono-ibm uppercase tracking-[0.18em] mb-1" style="color: var(--c-ink-muted);">
+                  <span class="live-dot w-1.5 h-1.5 rounded-full bg-emerald-400 breath-dot"></span>
+                  <span class="live-label">LIVE</span>
+                  <span style="color: var(--c-ink-faint);">·</span>
+                  <span class="bind-handle">@studio</span>
+                  <span class="bind-rank-pill px-1.5 py-0.5 rounded border text-[9px]" style="border-color: var(--c-rule); color: var(--c-ink);">#14 GLOBAL</span>
+                  <span class="bind-now-playing inline-flex items-center gap-1.5 ml-1">
+                    <span class="eq-bars flex items-end gap-[2px] h-2.5">
+                      <span class="eq-bar-1 w-[2px] rounded-full" style="background: var(--c-ink);"></span>
+                      <span class="eq-bar-2 w-[2px] rounded-full" style="background: var(--c-ink);"></span>
+                      <span class="eq-bar-3 w-[2px] rounded-full" style="background: var(--c-ink);"></span>
+                    </span>
+                    <span class="bind-track-name normal-case tracking-normal truncate max-w-[120px]">Midnight Coding Lo-Fi</span>
+                  </span>
+                </div>
+                <div class="bind-title text-lg sm:text-2xl font-display leading-tight truncate">
+                  Shipping TokenStream v3
+                </div>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span class="bind-note text-xs truncate" style="color: var(--c-ink-muted);">Building the live leaderboard & ambient soundscapes</span>
+                  <span class="bind-equiv text-[10px] font-mono-ibm shrink-0" style="color: var(--c-ink-faint);">≈ 1.1 novels</span>
+                </div>
+              </div>
+
+              <!-- Right: Counter + Tools + Watermark -->
+              <div class="flex items-center gap-5 sm:pl-6 sm:border-l shrink-0" style="border-color: var(--c-rule);">
+                <div class="text-left sm:text-right">
+                  <div class="text-[9px] font-mono-ibm uppercase tracking-[0.2em]" style="color: var(--c-ink-faint);">
+                    TOKENS · <span class="bind-rate tabular">42</span>/S
+                  </div>
+                  <div class="bind-total text-3xl sm:text-5xl font-display leading-none tabular mt-0.5">
+                    64,820
+                  </div>
+                  <div class="bind-watermark text-[9px] font-mono-ibm mt-1" style="color: var(--c-ink-faint);">
+                    ☕ tokenstream.app
+                  </div>
+                </div>
+                <div class="hidden md:flex flex-col gap-1 text-[10px] font-mono-ibm tabular bind-tools-stack" style="color: var(--c-ink-muted);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LAYOUT 3: SWISS INDEX -->
+          <div id="layout-swiss" class="layout-view hidden w-full h-full grid grid-cols-12 grid-rows-6 gap-4">
+            <!-- 01 / BURN -->
+            <div class="col-span-12 sm:col-span-8 row-span-4 border-b sm:border-b-0 sm:border-r pb-4 sm:pb-0 sm:pr-6 flex flex-col justify-between" style="border-color: var(--c-rule);">
+              <div class="flex items-center justify-between text-[10px] font-mono-ibm uppercase tracking-[0.18em]" style="color: var(--c-ink-faint);">
+                <span>01 / CUMULATIVE BURN</span>
+                <span class="bind-rank-pill" style="color: var(--c-ink);">#14 GLOBAL · TOP 0.4%</span>
+              </div>
+              <div class="my-auto">
+                <div class="bind-total text-5xl sm:text-7xl md:text-8xl font-display leading-none tracking-tight tabular">
+                  64,820
+                </div>
+                <div class="bind-equiv text-[11px] font-mono-ibm mt-2" style="color: var(--c-ink-faint);">≈ 1.1 novels</div>
+              </div>
+              <div class="bind-title text-base sm:text-xl font-display" style="color: var(--c-ink-muted);">
+                Shipping TokenStream v3
+              </div>
+            </div>
+
+            <!-- 02 / VELOCITY & 03 / TOOLS -->
+            <div class="col-span-12 sm:col-span-4 row-span-4 flex flex-col justify-between gap-4">
+              <div class="pb-3 border-b" style="border-color: var(--c-rule);">
+                <div class="text-[10px] font-mono-ibm uppercase tracking-[0.18em] mb-1.5" style="color: var(--c-ink-faint);">02 / VELOCITY</div>
+                <div class="flex items-center gap-2">
+                  <span class="live-dot w-1.5 h-1.5 rounded-full bg-emerald-400 breath-dot"></span>
+                  <span class="text-xl sm:text-2xl font-mono-ibm tabular"><span class="bind-rate">42</span> <span class="text-xs opacity-60">tok/s</span></span>
+                </div>
+              </div>
+              <div class="flex-1 flex flex-col justify-start">
+                <div class="text-[10px] font-mono-ibm uppercase tracking-[0.18em] mb-2" style="color: var(--c-ink-faint);">03 / MODEL SPLIT</div>
+                <div class="bind-prop-bar w-full h-[3px] flex overflow-hidden mb-2.5" style="background: var(--c-rule);"></div>
+                <div class="bind-tools-stack flex flex-col gap-1.5 text-[11px] font-mono-ibm tabular" style="color: var(--c-ink-muted);"></div>
+              </div>
+            </div>
+
+            <!-- 04 / NOTE & AUDIO -->
+            <div class="col-span-12 row-span-2 pt-3 border-t flex flex-col justify-between" style="border-color: var(--c-rule);">
+              <div class="flex items-center justify-between text-[10px] font-mono-ibm uppercase tracking-[0.18em]" style="color: var(--c-ink-faint);">
+                <span>04 / SESSION NOTE · <span class="bind-handle">@studio</span></span>
+                <span class="bind-watermark">☕ tokenstream.app · Buy me a coffee</span>
+              </div>
+              <div class="flex items-center justify-between gap-4">
+                <div class="bind-note text-xs sm:text-sm md:text-base truncate" style="color: var(--c-ink-muted);">
+                  Building the live leaderboard & ambient soundscapes
+                </div>
+                <div class="bind-now-playing hidden sm:inline-flex items-center gap-2 text-[10px] font-mono-ibm shrink-0" style="color: var(--c-ink-muted);">
+                  <span class="eq-bars flex items-end gap-[2px] h-3">
+                    <span class="eq-bar-1 w-[2px] rounded-full" style="background: var(--c-ink);"></span>
+                    <span class="eq-bar-2 w-[2px] rounded-full" style="background: var(--c-ink);"></span>
+                    <span class="eq-bar-3 w-[2px] rounded-full" style="background: var(--c-ink);"></span>
+                  </span>
+                  <span class="bind-track-name">Midnight Coding Lo-Fi</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LAYOUT 4: KINETIC MINIMAL -->
+          <div id="layout-kinetic" class="layout-view hidden w-full h-full flex flex-col items-center justify-center text-center relative">
+            <div class="flex items-center gap-2.5 text-[11px] font-mono-ibm uppercase tracking-[0.22em] mb-4" style="color: var(--c-ink-muted);">
+              <span class="live-dot w-1.5 h-1.5 rounded-full bg-emerald-400 breath-dot"></span>
+              <span class="bind-title">Shipping TokenStream v3</span>
+              <span class="bind-rank-pill px-2 py-0.5 rounded-full border text-[10px]" style="border-color: var(--c-rule); color: var(--c-ink);">#14 GLOBAL</span>
+            </div>
+
+            <div class="bind-total text-7xl sm:text-9xl md:text-[8.5rem] leading-none tracking-[-0.03em] font-display tabular">
+              64,820
+            </div>
+
+            <div class="bind-note text-xs sm:text-sm mt-4 max-w-md leading-relaxed" style="color: var(--c-ink-muted);">
+              Building the live leaderboard & ambient soundscapes
+            </div>
+
+            <div class="bind-equiv text-[11px] font-mono-ibm mt-1.5" style="color: var(--c-ink-faint);">
+              ≈ 1.1 novels
+            </div>
+
+            <div class="bind-tools-inline flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mt-6 text-[10px] font-mono-ibm uppercase tracking-[0.16em]" style="color: var(--c-ink-faint);"></div>
+
+            <!-- Subtle bottom row for Now Playing & Watermark -->
+            <div class="absolute bottom-0 left-0 right-0 flex items-center justify-between text-[10px] font-mono-ibm" style="color: var(--c-ink-faint);">
+              <div class="bind-now-playing inline-flex items-center gap-1.5">
+                <span class="eq-bars flex items-end gap-[2px] h-2.5">
+                  <span class="eq-bar-1 w-[2px] rounded-full" style="background: var(--c-ink);"></span>
+                  <span class="eq-bar-2 w-[2px] rounded-full" style="background: var(--c-ink);"></span>
+                  <span class="eq-bar-3 w-[2px] rounded-full" style="background: var(--c-ink);"></span>
+                </span>
+                <span class="bind-track-name">Midnight Coding Lo-Fi</span>
+              </div>
+              <div class="bind-watermark">☕ tokenstream.app · Buy me a coffee</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Layer 7: Optional Context / Rate-Limit Bottom Hairline -->
+        <div id="contextHairlineWrap" class="absolute bottom-0 left-0 right-0 h-[3px] z-30 bg-white/10">
+          <div id="contextHairlineFill" class="h-full bg-emerald-400/80 transition-all duration-700" style="width: 34%;"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ================= RIGHT COLLAPSIBLE INSPECTOR ================= -->
+    <aside id="inspectorPanel" class="w-full lg:w-[344px] shrink-0 border-t lg:border-t-0 lg:border-l border-[rgba(255,255,255,0.08)] bg-[#0E0E11] flex flex-col lg:h-[calc(100vh-3.5rem)]">
+
+      <!-- 4-Tab Inspector Navigation -->
+      <div class="grid grid-cols-4 border-b border-[rgba(255,255,255,0.08)] px-2 pt-2 gap-0.5 shrink-0">
+        <button data-tab="canvas" class="tab-btn pb-2.5 text-[11px] font-medium border-b-2 border-[#F4F3EF] text-[#F4F3EF] transition cursor-pointer">Canvas</button>
+        <button data-tab="identity" class="tab-btn pb-2.5 text-[11px] font-medium border-b-2 border-transparent text-[#8A8A92] hover:text-[#F4F3EF] transition cursor-pointer">Identity</button>
+        <button data-tab="audio" class="tab-btn pb-2.5 text-[11px] font-medium border-b-2 border-transparent text-[#8A8A92] hover:text-[#F4F3EF] transition cursor-pointer">Audio</button>
+        <button data-tab="rank" class="tab-btn pb-2.5 text-[11px] font-medium border-b-2 border-transparent text-[#8A8A92] hover:text-[#F4F3EF] transition cursor-pointer">Rank & $</button>
+      </div>
+
+      <!-- Scrollable Inspector Body -->
+      <div class="flex-1 overflow-y-auto p-5 flex flex-col gap-6">
+
+        <!-- ========== TAB 1: CANVAS & BACKDROP ========== -->
+        <div id="tab-canvas" class="tab-content flex flex-col gap-6">
+          <div>
+            <div class="text-[10px] font-mono-ibm uppercase tracking-[0.18em] text-[#8A8A92] mb-2.5">Architectural Layout</div>
+            <div id="layoutSelector" class="grid grid-cols-2 gap-1.5"></div>
+          </div>
+
+          <!-- Custom Background Upload -->
+          <div class="pt-5 border-t border-[rgba(255,255,255,0.07)]">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-[10px] font-mono-ibm uppercase tracking-[0.18em] text-[#8A8A92]">Custom Background</span>
+              <button id="clearBgBtn" class="hidden text-[10px] font-mono-ibm text-[#8A8A92] hover:text-[#F4F3EF] underline cursor-pointer">Reset</button>
+            </div>
+            <div id="dropZone" class="rounded-xl border border-dashed border-[rgba(255,255,255,0.16)] hover:border-[rgba(255,255,255,0.34)] bg-[#131317] p-4 text-center transition cursor-pointer">
+              <input id="bgFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
+              <div id="dropZoneLabel" class="flex flex-col items-center gap-1.5">
+                <svg class="w-5 h-5 text-[#8A8A92]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+                </svg>
+                <span class="text-xs text-[#E4E3DF]">Upload or drop image</span>
+                <span class="text-[10px] text-[#787880]">JPG, PNG, WebP, GIF</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 Curated Editorial Presets -->
+          <div>
+            <div class="text-[10px] font-mono-ibm uppercase tracking-[0.18em] text-[#8A8A92] mb-2.5">Editorial Backdrops</div>
+            <div id="presetList" class="flex flex-col gap-1.5"></div>
+          </div>
+
+          <!-- Treatment Sliders -->
+          <div class="pt-5 border-t border-[rgba(255,255,255,0.07)] flex flex-col gap-4">
+            <div class="text-[10px] font-mono-ibm uppercase tracking-[0.18em] text-[#8A8A92]">Treatment & Ink</div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-2">
+                <span class="text-[#A8A8B0]">Scrim Opacity</span>
+                <span id="scrimVal" class="font-mono-ibm text-[#8A8A92] tabular">24%</span>
+              </div>
+              <input id="scrimSlider" type="range" min="0" max="85" value="24" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-2">
+                <span class="text-[#A8A8B0]">Backdrop Blur</span>
+                <span id="blurVal" class="font-mono-ibm text-[#8A8A92] tabular">0px</span>
+              </div>
+              <input id="blurSlider" type="range" min="0" max="24" value="0" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-2">
+                <span class="text-[#A8A8B0]">Film Grain</span>
+                <span id="grainVal" class="font-mono-ibm text-[#8A8A92] tabular">6%</span>
+              </div>
+              <input id="grainSlider" type="range" min="0" max="20" value="6" />
+            </div>
+
+            <div class="pt-1">
+              <div class="text-[11px] text-[#A8A8B0] mb-2">Text Ink</div>
+              <div class="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-[#141418] border border-[rgba(255,255,255,0.08)]">
+                <button data-ink="auto" class="ink-btn py-1 rounded-md text-[11px] bg-[#25252C] text-[#F4F3EF] transition cursor-pointer">Auto</button>
+                <button data-ink="light" class="ink-btn py-1 rounded-md text-[11px] text-[#8A8A92] hover:text-[#F4F3EF] transition cursor-pointer">Light</button>
+                <button data-ink="dark" class="ink-btn py-1 rounded-md text-[11px] text-[#8A8A92] hover:text-[#F4F3EF] transition cursor-pointer">Dark</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== TAB 2: IDENTITY & AI TOOLS ========== -->
+        <div id="tab-identity" class="tab-content hidden flex flex-col gap-5">
+          <div>
+            <label for="inputHandle" class="block text-[10px] font-mono-ibm uppercase tracking-[0.18em] text-[#8A8A92] mb-1.5">Creator Handle</label>
+            <input id="inputHandle" type="text" maxlength="24" value="@studio"
+              class="w-full px-3 py-2 rounded-lg bg-[#141418] border border-[rgba(255,255,255,0.09)] focus:border-[rgba(255,255,255,0.28)] focus:outline-none text-sm font-mono-ibm text-[#F4F3EF]" />
+          </div>
+
+          <div>
+            <label for="inputTitle" class="block text-[10px] font-mono-ibm uppercase tracking-[0.18em] text-[#8A8A92] mb-1.5">Session Title</label>
+            <input id="inputTitle" type="text" maxlength="48" value="Shipping TokenStream v3"
+              class="w-full px-3 py-2 rounded-lg bg-[#141418] border border-[rgba(255,255,255,0.09)] focus:border-[rgba(255,255,255,0.28)] focus:outline-none text-sm text-[#F4F3EF]" />
+          </div>
+
+          <div>
+            <label for="inputNote" class="block text-[10px] font-mono-ibm uppercase tracking-[0.18em] text-[#8A8A92] mb-1.5">Live Note</label>
+            <textarea id="inputNote" rows="2" maxlength="96"
+              class="w-full px-3 py-2 rounded-lg bg-[#141418] border border-[rgba(255,255,255,0.09)] focus:border-[rgba(255,255,255,0.28)] focus:outline-none text-sm text-[#F4F3EF] resize-none">Building the live leaderboard & ambient soundscapes</textarea>
+          </div>
+
+          <!-- Font Pairings -->
+          <div class="pt-4 border-t border-[rgba(255,255,255,0.07)]">
+            <div class="text-[10px] font-mono-ibm uppercase tracking-[0.18em] text-[#8A8A92] mb-2">Font Pairing</div>
+            <div id="fontList" class="flex flex-col gap-1.5"></div>
+          </div>
+
+          <!-- Live Engine & Tools -->
+          <div class="pt-4 border-t border-[rgba(255,255,255,0.07)] flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span id="sidebarLiveDot" class="w-2 h-2 rounded-full bg-emerald-400 breath-dot"></span>
+                <span class="text-xs font-medium text-[#F4F3EF]">Auto-Live Burn</span>
+              </div>
+              <button id="autoStreamToggle" class="w-9 h-5 rounded-full bg-[#F4F3EF] relative transition cursor-pointer">
+                <span id="autoStreamKnob" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#0A0A0C] transition-all"></span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="sidebarBurstBtn" class="py-2 px-3 rounded-lg bg-[#1D1D23] hover:bg-[#27272F] border border-[rgba(255,255,255,0.09)] text-xs text-[#F4F3EF] transition cursor-pointer">
+                Prompt Burst
+              </button>
+              <button id="resetSessionBtn" class="py-2 px-3 rounded-lg bg-[#141418] hover:bg-[#1C1C22] border border-[rgba(255,255,255,0.08)] text-xs text-[#8A8A92] hover:text-[#F4F3EF] transition cursor-pointer">
+                Reset
+              </button>
+            </div>
+
+            <div class="text-[10px] font-mono-ibm uppercase tracking-[0.18em] text-[#8A8A92] mt-1">Connected AI Apps</div>
+            <div id="toolsList" class="flex flex-col gap-1.5"></div>
+
+            <!-- Subtle Extras: Context Hairline & Human-Scale Equivalent -->
+            <div class="pt-3 border-t border-[rgba(255,255,255,0.07)] flex flex-col gap-2.5">
+              <label class="flex items-center justify-between text-xs text-[#B8B8C0] cursor-pointer">
+                <span>Context / Rate-Limit Hairline</span>
+                <input id="toggleHairline" type="checkbox" checked class="accent-[#F4F3EF] cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between text-xs text-[#B8B8C0] cursor-pointer">
+                <span>Human-Scale Equivalent</span>
+                <input id="toggleEquiv" type="checkbox" checked class="accent-[#F4F3EF] cursor-pointer" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== TAB 3: MUSIC, LO-FI & SOUNDSCAPES ========== -->
+        <div id="tab-audio" class="tab-content hidden flex flex-col gap-5">
+          <!-- Show Now Playing Pill -->
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-medium text-[#F4F3EF]">Now Playing Pill</div>
+              <div class="text-[10px] text-[#8A8A92]">Show animated equalizer on live card</div>
+            </div>
+            <button id="nowPlayingToggle" class="w-9 h-5 rounded-full bg-[#F4F3EF] relative transition cursor-pointer">
+              <span id="nowPlayingKnob" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#0A0A0C] transition-all"></span>
+            </button>
+          </div>
+
+          <!-- Built-in Web Audio API Velocity-Reactive Soundscape -->
+          <div class="rounded-xl bg-[#131317] border border-[rgba(255,255,255,0.08)] p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-medium text-[#F4F3EF]">Ambient Soundscape</div>
+                <div class="text-[10px] text-[#8A8A92]">Web Audio synth + velocity ticks</div>
+              </div>
+              <button id="soundscapeBtn" class="px-3 py-1 rounded-lg bg-[#1F1F26] hover:bg-[#2A2A34] border border-[rgba(255,255,255,0.12)] text-[11px] font-mono-ibm text-[#F4F3EF] transition cursor-pointer">
+                Play
+              </button>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1.5">
+                <span class="text-[#A8A8B0]">Master Volume</span>
+                <span id="volVal" class="font-mono-ibm text-[#8A8A92] tabular">45%</span>
+              </div>
+              <input id="volumeSlider" type="range" min="0" max="100" value="45" />
+            </div>
+          </div>
+
+          <!-- Curated Lo-Fi Radio Presets -->
+          <div>
+            <div class="text-[10px] font-mono-ibm uppercase tracking-[0.18em] text-[#8A8A92] mb-2">Curated Lo-Fi Radio</div>
+            <div id="radioPresetList" class="flex flex-col gap-1.5"></div>
+          </div>
+
+          <!-- Connect Playlist / Music URL -->
+          <div class="pt-4 border-t border-[rgba(255,255,255,0.07)]">
+            <label for="playlistUrlInput" class="block text-[10px] font-mono-ibm uppercase tracking-[0.18em] text-[#8A8A92] mb-1.5">
+              Connect Playlist URL
+            </label>
+            <div class="flex gap-1.5">
+              <input id="playlistUrlInput" type="text" placeholder="Spotify, YouTube, SoundCloud..."
+                class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[#141418] border border-[rgba(255,255,255,0.09)] focus:border-[rgba(255,255,255,0.28)] focus:outline-none text-xs text-[#F4F3EF]" />
+              <button id="connectPlaylistBtn" class="px-3 py-2 rounded-lg bg-[#F4F3EF] text-[#0A0A0C] text-xs font-medium hover:bg-white transition cursor-pointer shrink-0">
+                Link
+              </button>
+            </div>
+            <p class="text-[10px] text-[#787880] mt-1.5">Extracts track/playlist title for your live card.</p>
+          </div>
+        </div>
+
+        <!-- ========== TAB 4: GLOBAL RANK & $1 UNLOCK ========== -->
+        <div id="tab-rank" class="tab-content hidden flex flex-col gap-5">
+          <!-- Feature Global Rank Toggle -->
+          <div class="rounded-xl bg-[#131317] border border-[rgba(255,255,255,0.08)] p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-medium text-[#F4F3EF]">Feature My Global Rank</div>
+                <div class="text-[10px] text-[#8A8A92]">Climbs live as you burn tokens</div>
+              </div>
+              <button id="rankBadgeToggle" class="w-9 h-5 rounded-full bg-[#F4F3EF] relative transition cursor-pointer">
+                <span id="rankBadgeKnob" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#0A0A0C] transition-all"></span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-[rgba(255,255,255,0.07)] text-[11px] font-mono-ibm">
+              <span class="text-[#8A8A92]">Current Standing</span>
+              <span id="inspectorRankReadout" class="text-emerald-400">#14 GLOBAL · TOP 0.4%</span>
+            </div>
+            <button id="jumpLeaderboardBtn" class="w-full py-2 rounded-lg bg-[#1C1C22] hover:bg-[#25252D] border border-[rgba(255,255,255,0.08)] text-xs text-[#F4F3EF] transition cursor-pointer">
+              Open 24/7 Global Leaderboard →
+            </button>
+          </div>
+
+          <!-- Remove Watermark ($1 Buy Me a Coffee Unlock) -->
+          <div id="watermarkCard" class="rounded-xl bg-[#131317] border border-[rgba(255,255,255,0.1)] p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-[#F4F3EF]">Remove Watermark ($1)</span>
+              <span id="supporterPill" class="hidden px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 text-[10px] font-mono-ibm">
+                ★ Supporter
+              </span>
+            </div>
+            <p id="watermarkDesc" class="text-[11px] text-[#8A8A92] leading-relaxed">
+              TokenStream is 100% free forever. Support with $1 on Buy Me a Coffee to unlock a completely clean, watermark-free broadcast card.
+            </p>
+            <button id="openUnlockModalBtn" class="w-full py-2 rounded-lg bg-[#F4F3EF] hover:bg-white text-[#0A0A0C] text-xs font-medium transition cursor-pointer">
+              ☕ Unlock Clean Card ($1)
+            </button>
+            <label id="toggleWatermarkWrap" class="hidden items-center justify-between text-xs text-[#B8B8C0] pt-1 cursor-pointer">
+              <span>Show Watermark</span>
+              <input id="showWatermarkCheckbox" type="checkbox" class="accent-[#F4F3EF] cursor-pointer" />
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quiet Footer -->
+      <div class="px-5 py-3 border-t border-[rgba(255,255,255,0.07)] flex items-center justify-between shrink-0">
+        <span class="text-[10px] font-mono-ibm text-[#686870]">Free forever</span>
+        <a href="https://buymeacoffee.com" target="_blank" rel="noopener noreferrer"
+          class="text-[11px] text-[#A8A49B] hover:text-[#F4F3EF] transition flex items-center gap-1.5">
+          <span>☕</span>
+          <span>Buy me a coffee</span>
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ================= VIEW 2: 24/7 GLOBAL LEADERBOARD BROADCAST ================= -->
+  <section id="leaderboardView" class="hidden flex-1 bg-[#070709] stage-grid p-4 sm:p-8 lg:p-10 overflow-y-auto">
+    <div class="max-w-6xl mx-auto flex flex-col gap-6">
+
+      <!-- Official @TokenStream Broadcast Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[rgba(255,255,255,0.08)]">
+        <div>
+          <div class="flex items-center gap-2.5 text-[11px] font-mono-ibm uppercase tracking-[0.2em] text-[#8A8A92] mb-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 breath-dot"></span>
+            <span>OFFICIAL @TOKENSTREAM 24/7 LIVE FEED</span>
+            <span class="opacity-40">·</span>
+            <span>YOUTUBE & X BROADCAST</span>
+          </div>
+          <h1 class="text-3xl sm:text-5xl tracking-tight text-[#F4F3EF]" style="font-family: 'Instrument Serif', serif;">
+            Global Token Burn Index
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-6">
+          <div class="text-right">
+            <div class="text-[10px] font-mono-ibm uppercase tracking-[0.18em] text-[#8A8A92]">Global Velocity</div>
+            <div id="lbGlobalVel" class="text-2xl font-mono-ibm text-[#F4F3EF] tabular">184,920 <span class="text-xs text-[#8A8A92]">tok/min</span></div>
+          </div>
+          <button id="lbBoostSelfBtn" class="px-3.5 py-2 rounded-lg bg-[#F4F3EF] hover:bg-white text-[#0A0A0C] text-xs font-medium transition cursor-pointer">
+            + Burn 8K Tokens
+          </button>
+        </div>
+      </div>
+
+      <!-- Leaderboard Table -->
+      <div class="rounded-xl border border-[rgba(255,255,255,0.08)] bg-[#0C0C0F]/90 backdrop-blur-md overflow-hidden">
+        <div class="grid grid-cols-12 px-5 py-3 border-b border-[rgba(255,255,255,0.08)] text-[10px] font-mono-ibm uppercase tracking-[0.18em] text-[#8A8A92]">
+          <div class="col-span-1">Rank</div>
+          <div class="col-span-4 sm:col-span-3">Creator</div>
+          <div class="hidden sm:block sm:col-span-3">Live Note</div>
+          <div class="col-span-3 sm:col-span-2">Model Split</div>
+          <div class="col-span-2 text-right">Velocity</div>
+          <div class="col-span-2 sm:col-span-1 text-right">Tokens</div>
+        </div>
+        <div id="leaderboardRows" class="divide-y divide-[rgba(255,255,255,0.06)]"></div>
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] font-mono-ibm text-[#787880]">
+        <span>Your handle (<span class="bind-handle text-[#F4F3EF]">@studio</span>) is highlighted and climbs automatically as you prompt.</span>
+        <span>☕ tokenstream.app</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= $1 BUY ME A COFFEE UNLOCK MODAL ================= -->
+  <div id="unlockModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#101014] border border-[rgba(255,255,255,0.12)] p-6 shadow-2xl flex flex-col gap-5">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="text-[10px] font-mono-ibm uppercase tracking-[0.2em] text-amber-300/90 mb-1">SUPPORTER UNLOCK</div>
+          <h2 class="text-2xl text-[#F4F3EF]" style="font-family: 'Instrument Serif', serif;">Remove Watermark for $1</h2>
+        </div>
+        <button id="closeUnlockModalBtn" class="text-[#8A8A92] hover:text-[#F4F3EF] text-lg leading-none cursor-pointer">✕</button>
+      </div>
+
+      <p class="text-xs text-[#A8A8B0] leading-relaxed">
+        TokenStream is built independently and stays 100% free. Dropping <strong class="text-[#F4F3EF]">$1 on Buy Me a Coffee</strong> automatically triggers a webhook to unlock a watermark-free broadcast card and adds a quiet <strong class="text-amber-300">★ Supporter</strong> badge to your studio.
+      </p>
+
+      <div class="rounded-xl bg-[#16161C] border border-[rgba(255,255,255,0.07)] p-3.5 text-[11px] font-mono-ibm text-[#8A8A92] flex flex-col gap-1.5">
+        <div class="flex justify-between"><span>1. Tip $1 with your @handle</span><span class="text-[#F4F3EF]">buymeacoffee.com</span></div>
+        <div class="flex justify-between"><span>2. Instant webhook verification</span><span class="text-emerald-400">~2 sec</span></div>
+        <div class="flex justify-between"><span>3. Watermark removed forever</span><span class="text-[#F4F3EF]">All layouts</span></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <a href="https://buymeacoffee.com" target="_blank" rel="noopener noreferrer"
+          class="flex-1 py-2.5 px-4 rounded-lg border border-[rgba(255,255,255,0.14)] hover:border-[rgba(255,255,255,0.3)] text-center text-xs font-medium text-[#F4F3EF] transition">
+          Open Buy Me a Coffee
+        </a>
+        <button id="simulateUnlockBtn"
+          class="flex-1 py-2.5 px-4 rounded-lg bg-[#F4F3EF] hover:bg-white text-[#0A0A0C] text-xs font-medium transition cursor-pointer">
+          Simulate $1 Unlock
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST ================= -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#F4F3EF] text-[#0A0A0C] text-xs font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+    Done
+  </div>
+
+  <script>
+    /* =========================================================================
+       TOKENSTREAM STUDIO V3 — CONFIGURATION & STATE
+       ========================================================================= */
+    const LAYOUTS = [
+      { id: 'monolith',   name: 'Monolith Editorial', desc: 'Gallery odometer' },
+      { id: 'lowerthird', name: 'Broadcast Lower-Third', desc: 'Stream bar' },
+      { id: 'swiss',      name: 'Swiss Index', desc: 'Grid index' },
+      { id: 'kinetic',    name: 'Kinetic Minimal', desc: 'Pure floating type' }
+    ];
+
+    const PRESETS = [
+      {
+        id: 'obsidian',
+        name: 'Obsidian Matte',
+        ink: 'light',
+        css: 'radial-gradient(circle at 50% 30%, #1B1B1F 0%, #0D0D10 68%, #070709 100%)',
+        swatch: 'linear-gradient(135deg, #222228, #08080A)',
+        canvasStops: ['#1B1B1F', '#070709']
+      },
+      {
+        id: 'parchment',
+        name: 'Warm Parchment',
+        ink: 'dark',
+        css: 'radial-gradient(circle at 45% 25%, #F6F2E9 0%, #ECE6D9 65%, #DFD8C8 100%)',
+        swatch: 'linear-gradient(135deg, #F6F2E9, #DDD5C4)',
+        canvasStops: ['#F6F2E9', '#DFD8C8']
+      },
+      {
+        id: 'tokyo',
+        name: 'Tokyo Midnight',
+        ink: 'light',
+        css: 'radial-gradient(circle at 75% 20%, #1F2238 0%, #111322 55%, #090A12 100%)',
+        swatch: 'linear-gradient(135deg, #252A47, #0A0B14)',
+        canvasStops: ['#1F2238', '#090A12']
+      },
+      {
+        id: 'concrete',
+        name: 'Concrete Brutalist',
+        ink: 'light',
+        css: 'radial-gradient(circle at 40% 30%, #3A3B3D 0%, #242527 60%, #17181A 100%)',
+        swatch: 'linear-gradient(135deg, #424346, #1A1B1D)',
+        canvasStops: ['#3A3B3D', '#17181A']
+      },
+      {
+        id: 'forest',
+        name: 'Deep Forest',
+        ink: 'light',
+        css: 'radial-gradient(circle at 30% 25%, #1D2A24 0%, #101815 62%, #080C0A 100%)',
+        swatch: 'linear-gradient(135deg, #22332B, #090D0B)',
+        canvasStops: ['#1D2A24', '#080C0A']
+      }
+    ];
+
+    const FONT_PAIRINGS = [
+      { name: 'Instrument Serif + Inter', display: "'Instrument Serif', serif", body: "'Inter', sans-serif" },
+      { name: 'Space Grotesk + IBM Mono', display: "'Space Grotesk', sans-serif", body: "'IBM Plex Mono', monospace" },
+      { name: 'IBM Plex Mono (Pure)',     display: "'IBM Plex Mono', monospace", body: "'IBM Plex Mono', monospace" },
+      { name: 'Inter Architectural',      display: "'Inter', sans-serif", body: "'Inter', sans-serif" }
+    ];
+
+    const TOOLS = [
+      { id: 'claude',  name: 'Claude',  color: '#D97757', active: true, tokens: 28400 },
+      { id: 'gemini',  name: 'Gemini',  color: '#4E86F5', active: true, tokens: 19220 },
+      { id: 'chatgpt', name: 'ChatGPT', color: '#10A37F', active: true, tokens: 10800 },
+      { id: 'cursor',  name: 'Cursor',  color: '#A855F7', active: true, tokens: 6400 }
+    ];
+
+    const RADIO_PRESETS = [
+      { id: 'midnight', name: 'Midnight Coding Lo-Fi', chord: [220, 261.63, 329.63, 392.00] },
+      { id: 'tape',     name: 'Analog Tape Drift',     chord: [196, 246.94, 293.66, 369.99] },
+      { id: 'rain',     name: 'Rain on Tokyo Glass',   chord: [174.61, 220, 261.63, 329.63] }
+    ];
+
+    // Simulated global leaderboard peers
+    const LEADERBOARD_PEERS = [
+      { handle: '@karpathy_lab', note: 'Training nano-agent evals',    tokens: 182400, vel: 4120, split: [52, 22, 16, 10] },
+      { handle: '@elena_builds', note: 'Refactoring Rust audio engine',tokens: 141900, vel: 3280, split: [40, 15, 10, 35] },
+      { handle: '@mira_design',  note: 'Design system tokens & docs',  tokens: 112600, vel: 2490, split: [60, 25, 15, 0] },
+      { handle: '@dev_kuro',     note: 'Shipping iOS indie app v2',    tokens: 89400,  vel: 1950, split: [35, 20, 15, 30] },
+      { handle: '@soren_ai',     note: 'Multi-agent research swarm',   tokens: 74200,  vel: 1840, split: [30, 45, 15, 10] },
+      { handle: '@naya_writes',  note: 'Chapter 7 science fiction',    tokens: 68500,  vel: 1210, split: [70, 20, 10, 0] },
+      { handle: '@jules_cli',    note: 'Migrating Postgres cluster',   tokens: 61200,  vel: 1140, split: [25, 15, 20, 40] },
+      { handle: '@theo_stream',  note: '24h live coding marathon',     tokens: 52800,  vel: 980,  split: [45, 10, 15, 30] }
+    ];
+
+    const state = {
+      activeView: 'studio', // 'studio' | 'leaderboard' | 'obs'
+      frameMode: 'stream',  // 'stream' | 'banner' | 'transparent'
+      obsChecker: false,
+      layout: 'monolith',
+      presetId: 'obsidian',
+      customBgUrl: null,
+      customBgImg: null,
+      scrim: 24,
+      blur: 0,
+      grain: 6,
+      inkMode: 'auto',
+      fontIndex: 0,
+      handle: '@studio',
+      title: 'Shipping TokenStream v3',
+      note: 'Building the live leaderboard & ambient soundscapes',
+      autoStream: true,
+      showHairline: true,
+      showEquiv: true,
+      showNowPlaying: true,
+      showRankBadge: true,
+      isSupporter: false,
+      showWatermark: true,
+      radioId: 'midnight',
+      trackName: 'Midnight Coding Lo-Fi',
+      soundPlaying: false,
+      volume: 0.45,
+      tokPerSec: 42,
+      displayedTokens: 64820,
+      targetTokens: 64820,
+      lastMilestoneBucket: 6, // 60k
+      currentRank: 7,
+      lastRank: 7
+    };
+
+    /* =========================================================================
+       WEB AUDIO API — VELOCITY-REACTIVE AMBIENT SOUNDSCAPE
+       ========================================================================= */
+    let audioCtx = null;
+    let masterGain = null;
+    let padOscs = [];
+
+    function startSoundscape() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = state.volume * 0.25;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        stopPadOscs();
+        const preset = RADIO_PRESETS.find(r => r.id === state.radioId) || RADIO_PRESETS[0];
+
+        // Warm low-pass filtered ambient pad
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 520;
+        filter.connect(masterGain);
+
+        preset.chord.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.value = freq;
+          oscGain.gain.value = 0.08 / preset.chord.length;
+          osc.connect(oscGain);
+          oscGain.connect(filter);
+          osc.start();
+          padOscs.push(osc);
+        });
+
+        state.soundPlaying = true;
+        document.getElementById('soundscapeBtn').textContent = 'Mute';
+        updateEqAnimationState();
+      } catch (err) {
+        showToast('Audio blocked by browser — click Play again');
+      }
+    }
+
+    function stopPadOscs() {
+      padOscs.forEach(o => { try { o.stop(); } catch (e) {} });
+      padOscs = [];
+    }
+
+    function stopSoundscape() {
+      stopPadOscs();
+      state.soundPlaying = false;
+      document.getElementById('soundscapeBtn').textContent = 'Play';
+      updateEqAnimationState();
+    }
+
+    // Subtle mechanical/analog velocity tick when tokens burn
+    function playVelocityTick(intensity = 1) {
+      if (!state.soundPlaying || !audioCtx || !masterGain) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660 + Math.min(400, state.tokPerSec * 3), now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.045);
+        g.gain.setValueAtTime(0.06 * intensity, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      } catch (e) {}
+    }
+
+    function updateEqAnimationState() {
+      document.querySelectorAll('.eq-bars').forEach(el => {
+        el.classList.toggle('eq-paused', !state.soundPlaying && !state.autoStream);
+      });
+    }
+
+    /* =========================================================================
+       UTILITIES & RANKING
+       ========================================================================= */
+    function computeTargetTokens() {
+      return TOOLS.reduce((sum, t) => sum + (t.active ? t.tokens : 0), 0);
+    }
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString('en-US');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function showMilestone(msg) {
+      const el = document.getElementById('milestoneBanner');
+      document.getElementById('milestoneText').textContent = msg;
+      el.classList.remove('milestone-hidden');
+      el.classList.add('milestone-visible');
+      clearTimeout(window._milestoneTimer);
+      window._milestoneTimer = setTimeout(() => {
+        el.classList.remove('milestone-visible');
+        el.classList.add('milestone-hidden');
+      }, 3200);
+    }
+
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(msg);
+    }
+
+    function getResolvedInk() {
+      if (state.inkMode === 'light') return 'light';
+      if (state.inkMode === 'dark') return 'dark';
+      if (state.customBgUrl || state.frameMode === 'transparent') return 'light';
+      const preset = PRESETS.find(p => p.id === state.presetId);
+      return preset ? preset.ink : 'light';
+    }
+
+    function getSortedLeaderboard() {
+      const total = Math.max(1, computeTargetTokens());
+      const userSplit = TOOLS.map(t => Math.round(((t.active ? t.tokens : 0) / total) * 100));
+      const userRow = {
+        handle: state.handle || '@studio',
+        note: state.note || 'Live session',
+        tokens: state.targetTokens,
+        vel: state.autoStream ? state.tokPerSec * 60 : 0,
+        split: userSplit,
+        isUser: true
+      };
+      const all = [...LEADERBOARD_PEERS.map(p => ({ ...p, isUser: false })), userRow];
+      all.sort((a, b) => b.tokens - a.tokens);
+      return all;
+    }
+
+    function updateRankAndMilestones() {
+      const sorted = getSortedLeaderboard();
+      const idx = sorted.findIndex(r => r.isUser);
+      const newRank = idx + 1;
+
+      if (newRank < state.lastRank) {
+        showMilestone(`Climbed to #${newRank} Global!`);
+      }
+      state.currentRank = newRank;
+      state.lastRank = newRank;
+
+      // Check 10K session milestones
+      const bucket = Math.floor(state.targetTokens / 10000);
+      if (bucket > state.lastMilestoneBucket) {
+        state.lastMilestoneBucket = bucket;
+        showMilestone(`+${bucket * 10}K Session Milestone`);
+      }
+
+      const pct = Math.max(0.1, (newRank / 2500) * 100).toFixed(1);
+      const rankLabel = `#${newRank} GLOBAL · TOP ${pct}%`;
+      document.querySelectorAll('.bind-rank-pill').forEach(el => {
+        el.textContent = rankLabel;
+        el.style.display = state.showRankBadge ? '' : 'none';
+      });
+      document.getElementById('inspectorRankReadout').textContent = rankLabel;
+    }
+
+    /* =========================================================================
+       RENDER INSPECTOR CONTROLS
+       ========================================================================= */
+    function renderLayoutSelector() {
+      const el = document.getElementById('layoutSelector');
+      el.innerHTML = '';
+      LAYOUTS.forEach(l => {
+        const active = state.layout === l.id;
+        const btn = document.createElement('button');
+        btn.className = `p-2.5 rounded-xl border text-left transition cursor-pointer ${
+          active
+            ? 'bg-[#1A1A20] border-[rgba(255,255,255,0.26)] text-[#F4F3EF]'
+            : 'bg-[#121216] border-[rgba(255,255,255,0.07)] text-[#8A8A92] hover:text-[#D8D7D2]'
+        }`;
+        btn.innerHTML = `<div class="text-xs font-medium">${l.name}</div><div class="text-[10px] opacity-60 mt-0.5">${l.desc}</div>`;
+        btn.addEventListener('click', () => {
+          state.layout = l.id;
+          applyLayout();
+          renderLayoutSelector();
+        });
+        el.appendChild(btn);
+      });
+    }
+
+    function renderPresetList() {
+      const el = document.getElementById('presetList');
+      el.innerHTML = '';
+      PRESETS.forEach(p => {
+        const active = !state.customBgUrl && state.frameMode !== 'transparent' && state.presetId === p.id;
+        const btn = document.createElement('button');
+        btn.className = `flex items-center justify-between px-3 py-2 rounded-xl border transition cursor-pointer ${
+          active
+            ? 'bg-[#1A1A20] border-[rgba(255,255,255,0.24)] text-[#F4F3EF]'
+            : 'bg-[#121216] border-[rgba(255,255,255,0.07)] text-[#9A9AA2] hover:text-[#F4F3EF]'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="w-4 h-4 rounded-full border border-white/15 shrink-0" style="background:${p.swatch};"></span>
+            <span class="text-xs">${p.name}</span>
+          </div>
+          ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-[#F4F3EF]"></span>' : ''}
+        `;
+        btn.addEventListener('click', () => {
+          state.presetId = p.id;
+          if (state.frameMode === 'transparent') {
+            state.frameMode = 'stream';
+            applyFrameMode();
+          }
+          if (state.customBgUrl) {
+            state.customBgUrl = null;
+            state.customBgImg = null;
+            document.getElementById('clearBgBtn').classList.add('hidden');
+          }
+          if (p.id === 'parchment') {
+            state.scrim = 0;
+            document.getElementById('scrimSlider').value = 0;
+            document.getElementById('scrimVal').textContent = '0%';
+          } else if (state.scrim === 0) {
+            state.scrim = 24;
+            document.getElementById('scrimSlider').value = 24;
+            document.getElementById('scrimVal').textContent = '24%';
+          }
+          applyBackdrop();
+          renderPresetList();
+        });
+        el.appendChild(btn);
+      });
+    }
+
+    function renderFontList() {
+      const el = document.getElementById('fontList');
+      el.innerHTML = '';
+      FONT_PAIRINGS.forEach((f, idx) => {
+        const active = state.fontIndex === idx;
+        const btn = document.createElement('button');
+        btn.className = `flex items-center justify-between px-3 py-2 rounded-xl border transition cursor-pointer ${
+          active
+            ? 'bg-[#1A1A20] border-[rgba(255,255,255,0.24)] text-[#F4F3EF]'
+            : 'bg-[#121216] border-[rgba(255,255,255,0.07)] text-[#9A9AA2] hover:text-[#F4F3EF]'
+        }`;
+        btn.innerHTML = `<span class="text-xs" style="font-family:${f.display}">${f.name}</span><span class="text-[10px] font-mono-ibm opacity-50">Aa</span>`;
+        btn.addEventListener('click', () => {
+          state.fontIndex = idx;
+          document.documentElement.style.setProperty('--active-display-font', f.display);
+          document.documentElement.style.setProperty('--active-body-font', f.body);
+          renderFontList();
+        });
+        el.appendChild(btn);
+      });
+    }
+
+    function renderToolsList() {
+      const el = document.getElementById('toolsList');
+      el.innerHTML = '';
+      TOOLS.forEach(t => {
+        const row = document.createElement('button');
+        row.className = `flex items-center justify-between px-3 py-2 rounded-xl border transition cursor-pointer ${
+          t.active
+            ? 'bg-[#17171C] border-[rgba(255,255,255,0.16)] text-[#F4F3EF]'
+            : 'bg-[#111115] border-[rgba(255,255,255,0.06)] text-[#6C6C74] hover:text-[#A8A8B0]'
+        }`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full" style="background:${t.color}; opacity:${t.active ? 1 : 0.3}"></span>
+            <span class="text-xs font-medium">${t.name}</span>
+          </div>
+          <span class="text-[11px] font-mono-ibm tabular opacity-75">${t.active ? fmt(t.tokens) : 'OFF'}</span>
+        `;
+        row.addEventListener('click', () => {
+          const activeCount = TOOLS.filter(x => x.active).length;
+          if (t.active && activeCount === 1) {
+            showToast('Keep at least one AI tool active');
+            return;
+          }
+          t.active = !t.active;
+          if (t.active && t.tokens === 0) t.tokens = 2400;
+          state.targetTokens = computeTargetTokens();
+          renderToolsList();
+          syncStageData();
+          updateRankAndMilestones();
+        });
+        el.appendChild(row);
+      });
+    }
+
+    function renderRadioPresets() {
+      const el = document.getElementById('radioPresetList');
+      el.innerHTML = '';
+      RADIO_PRESETS.forEach(r => {
+        const active = state.radioId === r.id && state.trackName === r.name;
+        const btn = document.createElement('button');
+        btn.className = `flex items-center justify-between px-3 py-2 rounded-xl border transition cursor-pointer ${
+          active
+            ? 'bg-[#1A1A20] border-[rgba(255,255,255,0.24)] text-[#F4F3EF]'
+            : 'bg-[#121216] border-[rgba(255,255,255,0.07)] text-[#9A9AA2] hover:text-[#F4F3EF]'
+        }`;
+        btn.innerHTML = `<span class="text-xs">${r.name}</span><span class="text-[10px] font-mono-ibm opacity-60">${active ? 'ACTIVE' : 'SELECT'}</span>`;
+        btn.addEventListener('click', () => {
+          state.radioId = r.id;
+          state.trackName = r.name;
+          if (state.soundPlaying) startSoundscape();
+          renderRadioPresets();
+          syncStageData();
+        });
+        el.appendChild(btn);
+      });
+    }
+
+    function renderLeaderboard() {
+      const rowsEl = document.getElementById('leaderboardRows');
+      const sorted = getSortedLeaderboard();
+      let totalVel = 0;
+      rowsEl.innerHTML = '';
+
+      sorted.forEach((item, i) => {
+        totalVel += item.vel;
+        const row = document.createElement('div');
+        row.className = `grid grid-cols-12 items-center px-5 py-3.5 text-xs transition ${
+          item.isUser ? 'bg-[#F4F3EF]/[0.07] border-l-2 border-emerald-400' : 'hover:bg-white/[0.02]'
+        }`;
+
+        const colors = ['#D97757', '#4E86F5', '#10A37F', '#A855F7'];
+        const barHtml = item.split.map((p, idx) => `<div style="width:${p}%; background:${colors[idx]};" class="h-full"></div>`).join('');
+
+        row.innerHTML = `
+          <div class="col-span-1 font-mono-ibm tabular ${i < 3 ? 'text-[#F4F3EF] font-medium' : 'text-[#8A8A92]'}">#${i + 1}</div>
+          <div class="col-span-4 sm:col-span-3 flex items-center gap-2 min-w-0">
+            <span class="font-mono-ibm truncate ${item.isUser ? 'text-emerald-300 font-medium' : 'text-[#F4F3EF]'}">${item.handle}</span>
+            ${item.isUser ? '<span class="px-1.5 py-0.5 rounded bg-emerald-400/15 text-emerald-300 text-[9px] font-mono-ibm">YOU</span>' : ''}
+          </div>
+          <div class="hidden sm:block sm:col-span-3 text-[#8A8A92] truncate pr-3">${item.note}</div>
+          <div class="col-span-3 sm:col-span-2 pr-4">
+            <div class="w-full h-1.5 rounded-full overflow-hidden flex bg-white/10">${barHtml}</div>
+          </div>
+          <div class="col-span-2 text-right font-mono-ibm tabular text-[#A8A8B0]">${fmt(item.vel)} <span class="text-[10px] opacity-50">/m</span></div>
+          <div class="col-span-2 sm:col-span-1 text-right font-mono-ibm tabular text-[#F4F3EF] font-medium">${fmt(item.tokens)}</div>
+        `;
+        rowsEl.appendChild(row);
+      });
+
+      document.getElementById('lbGlobalVel').innerHTML = `${fmt(totalVel)} <span class="text-xs text-[#8A8A92]">tok/min</span>`;
+    }
+
+    /* =========================================================================
+       APPLY VISUAL STATE TO STAGE
+       ========================================================================= */
+    function applyLayout() {
+      document.querySelectorAll('.layout-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`layout-${state.layout}`).classList.remove('hidden');
+      const found = LAYOUTS.find(l => l.id === state.layout);
+      document.getElementById('stageLayoutLabel').textContent = found ? found.name : '';
+    }
+
+    function applyBackdrop() {
+      const frame = document.getElementById('liveFrame');
+      const bgLayer = document.getElementById('backdropLayer');
+      const scrimLayer = document.getElementById('scrimLayer');
+      const grainLayer = document.getElementById('grainLayer');
+
+      frame.classList.remove('checkerboard');
+
+      if (state.frameMode === 'transparent') {
+        bgLayer.style.backgroundImage = 'none';
+        bgLayer.style.background = 'transparent';
+        frame.classList.add('checkerboard');
+      } else if (state.customBgUrl) {
+        bgLayer.style.background = 'none';
+        bgLayer.style.backgroundImage = `url("${state.customBgUrl}")`;
+        bgLayer.style.backgroundSize = 'cover';
+        bgLayer.style.backgroundPosition = 'center';
+      } else {
+        const preset = PRESETS.find(p => p.id === state.presetId);
+        bgLayer.style.backgroundImage = 'none';
+        bgLayer.style.background = preset.css;
+      }
+
+      bgLayer.style.filter = state.blur > 0 ? `blur(${state.blur}px)` : 'none';
+      bgLayer.style.transform = state.blur > 0 ? 'scale(1.06)' : 'scale(1)';
+
+      scrimLayer.style.opacity = state.frameMode === 'transparent' ? '0' : (state.scrim / 100).toFixed(2);
+      grainLayer.style.opacity = state.frameMode === 'transparent' ? '0' : (state.grain / 100).toFixed(2);
+
+      const ink = getResolvedInk();
+      frame.classList.toggle('ink-light', ink === 'light');
+      frame.classList.toggle('ink-dark', ink === 'dark');
+    }
+
+    function applyFrameMode() {
+      const frame = document.getElementById('liveFrame');
+      const safeOverlay = document.getElementById('xSafeZone');
+      const dimLabel = document.getElementById('stageDimensions');
+
+      document.querySelectorAll('.frame-btn').forEach(b => {
+        const isMatch = b.dataset.frame === state.frameMode;
+        b.className = isMatch
+          ? 'frame-btn px-2.5 py-1 rounded-md transition cursor-pointer bg-[#232329] text-[#F4F3EF]'
+          : 'frame-btn px-2.5 py-1 rounded-md transition cursor-pointer text-[#8A8A92] hover:text-[#F4F3EF]';
+      });
+
+      if (state.frameMode === 'banner') {
+        frame.classList.remove('aspect-[16/9]');
+        frame.classList.add('aspect-[3/1]');
+        safeOverlay.classList.remove('hidden');
+        dimLabel.textContent = '1500 × 500 · X BANNER';
+      } else {
+        frame.classList.remove('aspect-[3/1]');
+        frame.classList.add('aspect-[16/9]');
+        safeOverlay.classList.add('hidden');
+        dimLabel.textContent = state.frameMode === 'transparent'
+          ? '1920 × 1080 · OBS ALPHA (?overlay=1)'
+          : '1920 × 1080 · 16:9';
+      }
+      applyBackdrop();
+      renderPresetList();
+    }
+
+    function syncStageData() {
+      const activeTools = TOOLS.filter(t => t.active);
+      const total = Math.max(1, computeTargetTokens());
+
+      document.querySelectorAll('.bind-title').forEach(el => el.textContent = state.title || 'Untitled');
+      document.querySelectorAll('.bind-note').forEach(el => el.textContent = state.note || '');
+      document.querySelectorAll('.bind-handle').forEach(el => el.textContent = state.handle || '@studio');
+      document.querySelectorAll('.bind-rate').forEach(el => el.textContent = state.autoStream ? state.tokPerSec : 0);
+      document.querySelectorAll('.bind-track-name').forEach(el => el.textContent = state.trackName);
+
+      // Human-scale equivalent (~60,000 tokens ≈ 1 novel)
+      const novels = (state.targetTokens / 60000).toFixed(1);
+      document.querySelectorAll('.bind-equiv').forEach(el => {
+        el.textContent = `≈ ${novels} novels`;
+        el.style.display = state.showEquiv ? '' : 'none';
+      });
+
+      // Context / Rate-limit hairline
+      const hairlineWrap = document.getElementById('contextHairlineWrap');
+      hairlineWrap.style.display = state.showHairline ? 'block' : 'none';
+      const pctLimit = Math.min(100, ((state.targetTokens % 200000) / 200000) * 100);
+      document.getElementById('contextHairlineFill').style.width = `${Math.max(6, pctLimit)}%`;
+
+      // Now Playing visibility
+      document.querySelectorAll('.bind-now-playing').forEach(el => {
+        el.style.display = state.showNowPlaying ? '' : 'none';
+      });
+
+      // Watermark visibility
+      document.querySelectorAll('.bind-watermark').forEach(el => {
+        el.style.display = state.showWatermark ? '' : 'none';
+      });
+
+      // Live status
+      document.querySelectorAll('.live-label').forEach(el => el.textContent = state.autoStream ? 'LIVE' : 'IDLE');
+      document.querySelectorAll('.live-dot').forEach(el => {
+        el.className = state.autoStream
+          ? 'live-dot w-1.5 h-1.5 rounded-full bg-emerald-400 breath-dot'
+          : 'live-dot w-1.5 h-1.5 rounded-full bg-[#8A8A92]';
+      });
+
+      // Proportion bar
+      const barHtml = activeTools.map(t => `<div style="width:${(t.tokens / total) * 100}%; background:${t.color};" class="h-full transition-all duration-500"></div>`).join('');
+      document.querySelectorAll('.bind-prop-bar').forEach(el => el.innerHTML = barHtml);
+
+      // Inline tools
+      const inlineHtml = activeTools.map(t => `
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full" style="background:${t.color}"></span>
+          <span>${t.name}</span>
+          <span class="opacity-60">${fmt(t.tokens)}</span>
+        </span>
+      `).join('');
+      document.querySelectorAll('.bind-tools-inline').forEach(el => el.innerHTML = inlineHtml);
+
+      // Stacked tools
+      const stackHtml = activeTools.slice(0, 4).map(t => `
+        <div class="flex items-center justify-between gap-4">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full" style="background:${t.color}"></span>
+            <span>${t.name}</span>
+          </span>
+          <span class="opacity-70">${fmt(t.tokens)}</span>
+        </div>
+      `).join('');
+      document.querySelectorAll('.bind-tools-stack').forEach(el => el.innerHTML = stackHtml);
+
+      updateEqAnimationState();
+    }
+
+    function switchView(view) {
+      state.activeView = view;
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        const active = btn.dataset.view === view;
+        btn.className = active
+          ? 'view-tab px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer bg-[#F4F3EF] text-[#0A0A0C] flex items-center gap-1.5'
+          : 'view-tab px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer text-[#8A8A92] hover:text-[#F4F3EF] flex items-center gap-1.5';
+      });
+
+      document.body.classList.toggle('view-obs', view === 'obs');
+      document.getElementById('studioView').classList.toggle('hidden', view === 'leaderboard');
+      document.getElementById('leaderboardView').classList.toggle('hidden', view !== 'leaderboard');
+
+      if (view === 'leaderboard') renderLeaderboard();
+    }
+
+    /* =========================================================================
+       60FPS ROLLING COUNTER & LIVE SIMULATION
+       ========================================================================= */
+    function animateCounter() {
+      const diff = state.targetTokens - state.displayedTokens;
+      if (Math.abs(diff) > 0.5) {
+        state.displayedTokens += diff * 0.14;
+      } else {
+        state.displayedTokens = state.targetTokens;
+      }
+      const formatted = fmt(state.displayedTokens);
+      document.querySelectorAll('.bind-total').forEach(el => {
+        if (el.textContent !== formatted) el.textContent = formatted;
+      });
+      requestAnimationFrame(animateCounter);
+    }
+
+    function triggerBurst(manual = false, amountOverride = null) {
+      const activeTools = TOOLS.filter(t => t.active);
+      if (!activeTools.length) return;
+      const tool = activeTools[Math.floor(Math.random() * activeTools.length)];
+      const delta = amountOverride !== null
+        ? amountOverride
+        : (manual ? Math.floor(850 + Math.random() * 1400) : Math.floor(40 + Math.random() * 140));
+
+      tool.tokens += delta;
+      state.targetTokens = computeTargetTokens();
+      state.tokPerSec = manual
+        ? Math.floor(80 + Math.random() * 75)
+        : Math.floor(24 + Math.random() * 46);
+
+      playVelocityTick(manual ? 1.4 : 0.7);
+      renderToolsList();
+      syncStageData();
+      updateRankAndMilestones();
+      if (state.activeView === 'leaderboard') renderLeaderboard();
+    }
+
+    // Live tick for user & global leaderboard peers
+    setInterval(() => {
+      if (state.autoStream) triggerBurst(false);
+      LEADERBOARD_PEERS.forEach(p => {
+        p.tokens += Math.floor(p.vel / 30);
+      });
+      if (state.activeView === 'leaderboard') renderLeaderboard();
+    }, 2000);
+
+    /* =========================================================================
+       CUSTOM BACKGROUND UPLOAD
+       ========================================================================= */
+    function handleImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Please upload a JPG, PNG, WebP, or GIF image');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          state.customBgUrl = e.target.result;
+          state.customBgImg = img;
+          if (state.frameMode === 'transparent') {
+            state.frameMode = 'stream';
+            applyFrameMode();
+          }
+          document.getElementById('clearBgBtn').classList.remove('hidden');
+          document.getElementById('dropZoneLabel').innerHTML = `
+            <span class="text-xs text-[#F4F3EF] truncate max-w-[220px]">${file.name}</span>
+            <span class="text-[10px] text-[#8A8A92]">Click or drop to replace</span>
+          `;
+          applyBackdrop();
+          renderPresetList();
+          showToast('Background applied');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    const dropZone = document.getElementById('dropZone');
+    const bgFileInput = document.getElementById('bgFileInput');
+    dropZone.addEventListener('click', () => bgFileInput.click());
+    bgFileInput.addEventListener('change', (e) => { if (e.target.files[0]) handleImageFile(e.target.files[0]); });
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-white/50', 'bg-[#1A1A20]'); });
+    dropZone.addEventListener('dragleave', () => { dropZone.classList.remove('border-white/50', 'bg-[#1A1A20]'); });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-white/50', 'bg-[#1A1A20]');
+      if (e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0]);
+    });
+    document.getElementById('clearBgBtn').addEventListener('click', () => {
+      state.customBgUrl = null;
+      state.customBgImg = null;
+      bgFileInput.value = '';
+      document.getElementById('clearBgBtn').classList.add('hidden');
+      document.getElementById('dropZoneLabel').innerHTML = `
+        <svg class="w-5 h-5 text-[#8A8A92]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+        </svg>
+        <span class="text-xs text-[#E4E3DF]">Upload or drop image</span>
+        <span class="text-[10px] text-[#787880]">JPG, PNG, WebP, GIF</span>
+      `;
+      applyBackdrop();
+      renderPresetList();
+    });
+
+    /* =========================================================================
+       OBS URL & CRISP PNG EXPORTER
+       ========================================================================= */
+    function buildObsUrl() {
+      const cleanHandle = (state.handle || '@studio').replace(/^@/, '');
+      const params = new URLSearchParams({
+        layout: state.layout,
+        overlay: state.frameMode === 'transparent' ? '1' : '0',
+        rank: state.showRankBadge ? '1' : '0',
+        music: state.showNowPlaying ? '1' : '0'
+      });
+      return `https://tokenstream.app/live/@${encodeURIComponent(cleanHandle)}?${params.toString()}`;
+    }
+
+    function exportCanvasPng() {
+      const isBanner = state.frameMode === 'banner';
+      const W = isBanner ? 1500 : 1920;
+      const H = isBanner ? 500 : 1080;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // 1. Background
+      if (state.frameMode !== 'transparent') {
+        if (state.customBgImg) {
+          ctx.save();
+          if (state.blur > 0) ctx.filter = `blur(${state.blur * 1.4}px)`;
+          const img = state.customBgImg;
+          const scale = Math.max(W / img.width, H / img.height) * (state.blur > 0 ? 1.06 : 1);
+          ctx.drawImage(img, (W - img.width * scale) / 2, (H - img.height * scale) / 2, img.width * scale, img.height * scale);
+          ctx.restore();
+        } else {
+          const preset = PRESETS.find(p => p.id === state.presetId);
+          const grad = ctx.createRadialGradient(W * 0.5, H * 0.3, 40, W * 0.5, H * 0.5, W * 0.8);
+          grad.addColorStop(0, preset.canvasStops[0]);
+          grad.addColorStop(1, preset.canvasStops[1]);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+        }
+        if (state.scrim > 0) {
+          ctx.fillStyle = `rgba(0,0,0,${state.scrim / 100})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+
+      // 2. Typography & Metadata
+      const isDark = getResolvedInk() === 'dark';
+      const ink = isDark ? '#141413' : '#F4F3EF';
+      const inkMuted = isDark ? 'rgba(20,20,19,0.64)' : 'rgba(244,243,239,0.64)';
+      const rule = isDark ? 'rgba(20,20,19,0.18)' : 'rgba(244,243,239,0.18)';
+      const pad = isBanner ? 64 : 110;
+      const displayFont = FONT_PAIRINGS[state.fontIndex].display.split(',')[0].replace(/'/g, '');
+
+      // Top bar
+      ctx.fillStyle = '#34D399';
+      ctx.beginPath();
+      ctx.arc(pad + 6, pad + 6, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = inkMuted;
+      ctx.font = `400 ${isBanner ? 18 : 22}px "IBM Plex Mono", monospace`;
+      const rankStr = state.showRankBadge ? ` · #${state.currentRank} GLOBAL` : '';
+      ctx.fillText(`LIVE · ${state.handle}${rankStr}`, pad + 24, pad + 13);
+
+      const rateText = `${state.autoStream ? state.tokPerSec : 0} TOK/S`;
+      ctx.fillText(rateText, W - pad - ctx.measureText(rateText).width, pad + 13);
+
+      ctx.strokeStyle = rule;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad, pad + 34);
+      ctx.lineTo(W - pad, pad + 34);
+      ctx.stroke();
+
+      // Centerpiece
+      const centerX = state.layout === 'kinetic' ? W / 2 : pad;
+      ctx.textAlign = state.layout === 'kinetic' ? 'center' : 'left';
+
+      ctx.fillStyle = inkMuted;
+      ctx.font = `400 ${isBanner ? 30 : 48}px "${displayFont}", serif`;
+      ctx.fillText(state.title || 'Untitled', centerX, isBanner ? H * 0.42 : H * 0.39);
+
+      ctx.fillStyle = ink;
+      ctx.font = `400 ${isBanner ? 116 : 210}px "${displayFont}", serif`;
+      ctx.fillText(fmt(state.targetTokens), centerX, isBanner ? H * 0.67 : H * 0.60);
+
+      ctx.fillStyle = inkMuted;
+      ctx.font = `400 ${isBanner ? 20 : 28}px "Inter", sans-serif`;
+      const equivStr = state.showEquiv ? `  (≈ ${(state.targetTokens / 60000).toFixed(1)} novels)` : '';
+      ctx.fillText((state.note || '') + equivStr, centerX, isBanner ? H * 0.77 : H * 0.68);
+
+      // Bottom bar
+      ctx.textAlign = 'left';
+      const bottomY = H - pad;
+      ctx.strokeStyle = rule;
+      ctx.beginPath();
+      ctx.moveTo(pad, bottomY - 38);
+      ctx.lineTo(W - pad, bottomY - 38);
+      ctx.stroke();
+
+      let xCursor = pad;
+      TOOLS.filter(t => t.active).forEach(t => {
+        ctx.fillStyle = t.color;
+        ctx.beginPath();
+        ctx.arc(xCursor + 6, bottomY - 6, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = inkMuted;
+        ctx.font = `400 ${isBanner ? 17 : 21}px "IBM Plex Mono", monospace`;
+        const lbl = `${t.name} ${fmt(t.tokens)}`;
+        ctx.fillText(lbl, xCursor + 20, bottomY);
+        xCursor += ctx.measureText(lbl).width + 48;
+      });
+
+      if (state.showWatermark) {
+        ctx.fillStyle = inkMuted;
+        ctx.font = `400 ${isBanner ? 16 : 19}px "IBM Plex Mono", monospace`;
+        const wm = '☕ tokenstream.app · Buy me a coffee';
+        ctx.fillText(wm, W - pad - ctx.measureText(wm).width, bottomY);
+      }
+
+      const link = document.createElement('a');
+      link.download = `tokenstream-${state.frameMode}-${W}x${H}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast(`Exported ${W}×${H} PNG`);
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS
+       ========================================================================= */
+    // Top 3-View Switcher
+    document.querySelectorAll('.view-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+    document.getElementById('exitObsBtn').addEventListener('click', () => switchView('studio'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.activeView === 'obs') switchView('studio');
+    });
+    document.getElementById('obsToggleCheckerBtn').addEventListener('click', (e) => {
+      state.obsChecker = !state.obsChecker;
+      document.body.classList.toggle('obs-checker', state.obsChecker);
+      e.target.textContent = `?overlay=1 Checker: ${state.obsChecker ? 'ON' : 'OFF'}`;
+    });
+
+    // Inspector Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('border-[#F4F3EF]', 'text-[#F4F3EF]');
+          b.classList.add('border-transparent', 'text-[#8A8A92]');
+        });
+        btn.classList.add('border-[#F4F3EF]', 'text-[#F4F3EF]');
+        btn.classList.remove('border-transparent', 'text-[#8A8A92]');
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+        document.getElementById(`tab-${target}`).classList.remove('hidden');
+      });
+    });
+
+    // Frame Mode
+    document.querySelectorAll('.frame-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.frameMode = btn.dataset.frame;
+        applyFrameMode();
+      });
+    });
+
+    // Copy OBS URL & Export PNG
+    document.getElementById('copyObsUrlBtn').addEventListener('click', () => copyText(buildObsUrl(), 'OBS Browser Source URL copied'));
+    document.getElementById('obsCopyInlineBtn').addEventListener('click', () => copyText(buildObsUrl(), 'OBS Browser Source URL copied'));
+    document.getElementById('exportPngBtn').addEventListener('click', exportCanvasPng);
+    document.getElementById('toggleInspectorBtn').addEventListener('click', () => {
+      document.getElementById('inspectorPanel').classList.toggle('hidden');
+    });
+
+    // Treatment Sliders & Ink
+    document.getElementById('scrimSlider').addEventListener('input', (e) => {
+      state.scrim = Number(e.target.value);
+      document.getElementById('scrimVal').textContent = `${state.scrim}%`;
+      applyBackdrop();
+    });
+    document.getElementById('blurSlider').addEventListener('input', (e) => {
+      state.blur = Number(e.target.value);
+      document.getElementById('blurVal').textContent = `${state.blur}px`;
+      applyBackdrop();
+    });
+    document.getElementById('grainSlider').addEventListener('input', (e) => {
+      state.grain = Number(e.target.value);
+      document.getElementById('grainVal').textContent = `${state.grain}%`;
+      applyBackdrop();
+    });
+    document.querySelectorAll('.ink-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.inkMode = btn.dataset.ink;
+        document.querySelectorAll('.ink-btn').forEach(b => {
+          b.className = 'ink-btn py-1 rounded-md text-[11px] text-[#8A8A92] hover:text-[#F4F3EF] transition cursor-pointer';
+        });
+        btn.className = 'ink-btn py-1 rounded-md text-[11px] bg-[#25252C] text-[#F4F3EF] transition cursor-pointer';
+        applyBackdrop();
+      });
+    });
+
+    // Identity Inputs
+    document.getElementById('inputHandle').addEventListener('input', (e) => { state.handle = e.target.value; syncStageData(); });
+    document.getElementById('inputTitle').addEventListener('input', (e) => { state.title = e.target.value; syncStageData(); });
+    document.getElementById('inputNote').addEventListener('input', (e) => { state.note = e.target.value; syncStageData(); });
+    document.getElementById('toggleHairline').addEventListener('change', (e) => { state.showHairline = e.target.checked; syncStageData(); });
+    document.getElementById('toggleEquiv').addEventListener('change', (e) => { state.showEquiv = e.target.checked; syncStageData(); });
+
+    // Live Engine Controls
+    document.getElementById('autoStreamToggle').addEventListener('click', () => {
+      state.autoStream = !state.autoStream;
+      document.getElementById('autoStreamToggle').className = state.autoStream
+        ? 'w-9 h-5 rounded-full bg-[#F4F3EF] relative transition cursor-pointer'
+        : 'w-9 h-5 rounded-full bg-[#27272E] relative transition cursor-pointer';
+      document.getElementById('autoStreamKnob').className = state.autoStream
+        ? 'absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#0A0A0C] transition-all'
+        : 'absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-[#8A8A92] transition-all';
+      document.getElementById('sidebarLiveDot').className = state.autoStream
+        ? 'w-2 h-2 rounded-full bg-emerald-400 breath-dot'
+        : 'w-2 h-2 rounded-full bg-[#686870]';
+      syncStageData();
+    });
+    document.getElementById('stageBurstBtn').addEventListener('click', () => triggerBurst(true));
+    document.getElementById('sidebarBurstBtn').addEventListener('click', () => triggerBurst(true));
+    document.getElementById('lbBoostSelfBtn').addEventListener('click', () => {
+      triggerBurst(true, 8000);
+      showToast('+8,000 tokens burned');
+    });
+    document.getElementById('resetSessionBtn').addEventListener('click', () => {
+      TOOLS.forEach(t => { if (t.active) t.tokens = 0; });
+      state.targetTokens = 0;
+      state.displayedTokens = 0;
+      state.lastMilestoneBucket = 0;
+      renderToolsList();
+      syncStageData();
+      updateRankAndMilestones();
+      showToast('Session reset');
+    });
+
+    // Audio & Lo-Fi Controls
+    document.getElementById('nowPlayingToggle').addEventListener('click', () => {
+      state.showNowPlaying = !state.showNowPlaying;
+      document.getElementById('nowPlayingToggle').className = state.showNowPlaying
+        ? 'w-9 h-5 rounded-full bg-[#F4F3EF] relative transition cursor-pointer'
+        : 'w-9 h-5 rounded-full bg-[#27272E] relative transition cursor-pointer';
+      document.getElementById('nowPlayingKnob').className = state.showNowPlaying
+        ? 'absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#0A0A0C] transition-all'
+        : 'absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-[#8A8A92] transition-all';
+      syncStageData();
+    });
+    document.getElementById('soundscapeBtn').addEventListener('click', () => {
+      if (state.soundPlaying) stopSoundscape();
+      else startSoundscape();
+    });
+    document.getElementById('volumeSlider').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      state.volume = v / 100;
+      document.getElementById('volVal').textContent = `${v}%`;
+      if (masterGain) masterGain.gain.value = state.volume * 0.25;
+    });
+    document.getElementById('connectPlaylistBtn').addEventListener('click', () => {
+      const raw = document.getElementById('playlistUrlInput').value.trim();
+      if (!raw) {
+        showToast('Paste a Spotify, YouTube, or SoundCloud link');
+        return;
+      }
+      let label = 'Custom Playlist';
+      if (raw.includes('spotify')) label = 'Spotify · Deep Focus Mix';
+      else if (raw.includes('youtu')) label = 'YouTube · Lo-Fi Live Radio';
+      else if (raw.includes('soundcloud')) label = 'SoundCloud · Ambient Tape';
+      else label = raw.slice(0, 28);
+      state.trackName = label;
+      state.showNowPlaying = true;
+      renderRadioPresets();
+      syncStageData();
+      showToast(`Connected: ${label}`);
+    });
+
+    // Global Rank & $1 Watermark Unlock
+    document.getElementById('rankBadgeToggle').addEventListener('click', () => {
+      state.showRankBadge = !state.showRankBadge;
+      document.getElementById('rankBadgeToggle').className = state.showRankBadge
+        ? 'w-9 h-5 rounded-full bg-[#F4F3EF] relative transition cursor-pointer'
+        : 'w-9 h-5 rounded-full bg-[#27272E] relative transition cursor-pointer';
+      document.getElementById('rankBadgeKnob').className = state.showRankBadge
+        ? 'absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#0A0A0C] transition-all'
+        : 'absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-[#8A8A92] transition-all';
+      updateRankAndMilestones();
+    });
+    document.getElementById('jumpLeaderboardBtn').addEventListener('click', () => switchView('leaderboard'));
+
+    const unlockModal = document.getElementById('unlockModal');
+    document.getElementById('openUnlockModalBtn').addEventListener('click', () => unlockModal.classList.remove('hidden'));
+    document.getElementById('closeUnlockModalBtn').addEventListener('click', () => unlockModal.classList.add('hidden'));
+    unlockModal.addEventListener('click', (e) => { if (e.target === unlockModal) unlockModal.classList.add('hidden'); });
+
+    document.getElementById('simulateUnlockBtn').addEventListener('click', () => {
+      state.isSupporter = true;
+      state.showWatermark = false;
+      unlockModal.classList.add('hidden');
+      document.getElementById('supporterPill').classList.remove('hidden');
+      document.getElementById('openUnlockModalBtn').classList.add('hidden');
+      document.getElementById('watermarkDesc').textContent = 'Thank you for supporting TokenStream! Your watermark is now unlocked and can be toggled anytime.';
+      const wrap = document.getElementById('toggleWatermarkWrap');
+      wrap.classList.remove('hidden');
+      wrap.classList.add('flex');
+      document.getElementById('showWatermarkCheckbox').checked = false;
+      syncStageData();
+      showMilestone('★ Supporter Unlocked — Watermark Removed');
+    });
+
+    document.getElementById('showWatermarkCheckbox').addEventListener('change', (e) => {
+      state.showWatermark = e.target.checked;
+      syncStageData();
+    });
+
+    /* =========================================================================
+       BOOTSTRAP
+       ========================================================================= */
+    window.onload = function () {
+      renderLayoutSelector();
+      renderPresetList();
+      renderFontList();
+      renderToolsList();
+      renderRadioPresets();
+      applyLayout();
+      applyFrameMode();
+      syncStageData();
+      updateRankAndMilestones();
+      animateCounter();
+    };
+  </script>
+</body>
+</html>

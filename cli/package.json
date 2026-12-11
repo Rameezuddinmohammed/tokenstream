@@ -1,0 +1,16 @@
+{
+  "name": "tokenstream-cli",
+  "version": "1.0.0",
+  "description": "Zero-dependency local coding CLI watcher for TokenStream (Claude Code, Cursor, Codex)",
+  "type": "module",
+  "bin": {
+    "tokenstream-cli": "./watch.js"
+  },
+  "scripts": {
+    "start": "node ./watch.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

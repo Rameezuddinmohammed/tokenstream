@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TokenStream Capture</title>
+  <style>
+    body {
+      width: 320px;
+      margin: 0;
+      padding: 16px;
+      background: #0A0A0C;
+      color: #F4F3EF;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      font-size: 12px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .muted { color: #8A8A92; }
+    .card {
+      background: #121216;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #8A8A92;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: #0A0A0C;
+      color: #F4F3EF;
+      font-size: 11px;
+      margin-bottom: 8px;
+      outline: none;
+    }
+    button {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: none;
+      background: #F4F3EF;
+      color: #0A0A0C;
+      font-weight: 600;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: #1C1C22;
+      color: #F4F3EF;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="row" style="margin-bottom: 12px;">
+    <strong style="font-size: 14px; letter-spacing: -0.02em;">TokenStream Capture</strong>
+    <span id="statusBadge" class="mono" style="font-size: 10px; color: #34D399;">ACTIVE</span>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom: 4px;">
+      <span class="muted">Handle</span>
+      <span id="handleLabel" class="mono">Not linked</span>
+    </div>
+    <div class="row" style="margin-bottom: 4px;">
+      <span class="muted">Session Captured</span>
+      <span id="sessionCount" class="mono">0</span>
+    </div>
+    <div class="row">
+      <span class="muted">Offline Retry Queue</span>
+      <span id="queueCount" class="mono">0</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Secret API Key (UUID)</label>
+    <input id="apiKey" type="password" placeholder="Paste from Studio Connect" class="mono" />
+    <label>Edge API URL</label>
+    <input id="apiUrl" type="url" placeholder="https://tokenstream-api.rameezuddinmohammed10.workers.dev" class="mono" />
+    <button id="saveBtn">Verify &amp; Save Credentials</button>
+  </div>
+
+  <div class="row">
+    <button id="togglePauseBtn" class="btn-ghost">Pause</button>
+    <button id="testPingBtn" class="btn-ghost">Test +100</button>
+    <button id="flushBtn" class="btn-ghost">Flush</button>
+  </div>
+  <div id="msg" class="mono muted" style="font-size: 10px; margin-top: 8px; text-align: center;"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

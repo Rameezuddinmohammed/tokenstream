@@ -1,0 +1,247 @@
+:root {
+  --bg-chrome: #0A0A0C;
+  --bg-panel: #0E0E11;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text-primary: #F4F3EF;
+  --text-muted: #8A8A92;
+  --active-display-font: 'Instrument Serif', serif;
+  --active-body-font: 'Inter', sans-serif;
+  --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-chrome);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+html.obs-transparent,
+body.obs-transparent {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: var(--active-display-font);
+}
+
+.font-body-custom {
+  font-family: var(--active-body-font);
+}
+
+.font-mono-ibm {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.font-grotesk {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+/* Whisper-quiet scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+/* Architectural stage dot grid */
+.stage-grid {
+  background-color: #070709;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Transparent OBS checkerboard */
+.checkerboard {
+  background-color: #141417;
+  background-image:
+    linear-gradient(45deg, #1E1E22 25%, transparent 25%),
+    linear-gradient(-45deg, #1E1E22 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1E1E22 75%),
+    linear-gradient(-45deg, transparent 75%, #1E1E22 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+}
+
+/* Subtle film grain SVG overlay */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* Minimalist range slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+  border-radius: 999px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #F4F3EF;
+  cursor: pointer;
+  border: 2px solid #0A0A0C;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  transition: transform 0.15s var(--ease-swiss);
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+/* Quiet breathing live indicator */
+@keyframes quietBreath {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.84); }
+}
+.breath-dot {
+  animation: quietBreath 2.4s ease-in-out infinite;
+}
+
+/* Equalizer bars for Now Playing pill */
+@keyframes eqPulse1 {
+  0%, 100% { height: 4px; }
+  50% { height: 12px; }
+}
+@keyframes eqPulse2 {
+  0%, 100% { height: 11px; }
+  50% { height: 4px; }
+}
+@keyframes eqPulse3 {
+  0%, 100% { height: 6px; }
+  50% { height: 13px; }
+}
+.eq-bar-1 { animation: eqPulse1 0.85s ease-in-out infinite; }
+.eq-bar-2 { animation: eqPulse2 0.72s ease-in-out infinite; }
+.eq-bar-3 { animation: eqPulse3 0.96s ease-in-out infinite; }
+.eq-paused .eq-bar-1,
+.eq-paused .eq-bar-2,
+.eq-paused .eq-bar-3 {
+  animation: none;
+  height: 4px !important;
+}
+
+/* Ink Theme Variables applied to the live canvas */
+.ink-light {
+  --c-ink: #F4F3EF;
+  --c-ink-muted: rgba(244, 243, 239, 0.64);
+  --c-ink-faint: rgba(244, 243, 239, 0.38);
+  --c-rule: rgba(244, 243, 239, 0.16);
+  --c-glass: rgba(10, 10, 12, 0.58);
+  --c-glass-border: rgba(244, 243, 239, 0.15);
+}
+.ink-dark {
+  --c-ink: #141413;
+  --c-ink-muted: rgba(20, 20, 19, 0.64);
+  --c-ink-faint: rgba(20, 20, 19, 0.40);
+  --c-rule: rgba(20, 20, 19, 0.16);
+  --c-glass: rgba(244, 241, 234, 0.76);
+  --c-glass-border: rgba(20, 20, 19, 0.14);
+}
+
+/* Milestone pop-up transition */
+#milestoneBanner {
+  transition: opacity 0.35s var(--ease-swiss), transform 0.35s var(--ease-swiss);
+}
+#milestoneBanner.milestone-hidden {
+  opacity: 0;
+  transform: translate(-50%, -10px);
+  pointer-events: none;
+}
+#milestoneBanner.milestone-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* OBS Fullscreen Mode */
+body.view-obs header,
+body.view-obs #inspectorPanel,
+body.view-obs #stageMetaBar,
+body.view-obs #xSafeZone {
+  display: none !important;
+}
+body.view-obs #studioView {
+  height: 100vh;
+}
+body.view-obs #stageContainer {
+  padding: 0 !important;
+  height: 100vh;
+  background: #000 !important;
+  background-image: none !important;
+}
+body.view-obs.obs-transparent #stageContainer {
+  background: transparent !important;
+  background-image: none !important;
+}
+body.view-obs.obs-transparent #liveFrame {
+  background: transparent !important;
+}
+body.view-obs.obs-transparent #liveFrame.checkerboard {
+  background: transparent !important;
+  background-image: none !important;
+}
+body.view-obs.obs-checker #stageContainer {
+  background-color: #141417 !important;
+  background-image:
+    linear-gradient(45deg, #1E1E22 25%, transparent 25%),
+    linear-gradient(-45deg, #1E1E22 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1E1E22 75%),
+    linear-gradient(-45deg, transparent 75%, #1E1E22 75%) !important;
+  background-size: 24px 24px !important;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0 !important;
+}
+body.view-obs #liveFrame {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+body.view-obs #obsFloatingControls,
+body.leaderboard-obs #obsFloatingControls {
+  display: flex !important;
+}
+body.leaderboard-obs header {
+  display: none !important;
+}
+body.leaderboard-obs #leaderboardView {
+  min-height: 100vh;
+}
+#obsFloatingControls {
+  opacity: 0.15;
+  transition: opacity 0.25s ease;
+}
+#obsFloatingControls:hover,
+body.view-obs:hover #obsFloatingControls,
+body.leaderboard-obs:hover #obsFloatingControls {
+  opacity: 1;
+}
