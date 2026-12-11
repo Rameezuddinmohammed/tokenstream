@@ -1,8 +1,13 @@
 {
   "manifest_version": 3,
   "name": "TokenStream — Live AI Token Capture",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Privacy-first local token estimator for Claude, Gemini, and ChatGPT. Streams only numeric token deltas to your TokenStream Studio.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "permissions": [
     "storage",
     "alarms"
@@ -33,7 +38,12 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "TokenStream Capture"
+    "default_title": "TokenStream Capture",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
   },
   "browser_specific_settings": {
     "gecko": {
